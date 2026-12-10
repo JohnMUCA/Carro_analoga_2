@@ -1,10 +1,27 @@
 #include "GamepadController.h"
+#include "esp_bt_main.h"
+#include "esp_bt_device.h"
+#include "esp_gap_bt_api.h"
+
+// Limpia dispositivos emparejados previos en NVS (evita desconexiones inmediatas)
+static void removePairedDevices() {
+  uint8_t pairedDeviceBtAddr[20][6];
+  int count = esp_bt_gap_get_bond_device_num();
+  if (count > 0) {
+    if (count > 20) count = 20;
+    esp_err_t tError = esp_bt_gap_get_bond_device_list(&count, pairedDeviceBtAddr);
+    if (ESP_OK == tError) {
+      for (int i = 0; i < count; i++) {
+        esp_bt_gap_remove_bond_device(pairedDeviceBtAddr[i]);
+      }
+      Serial.printf("Se eliminaron %d dispositivos BT previos.\n", count);
+    }
+  }
+}
 
 // Callback al establecer enlace Bluetooth
 static void onConnectCallback() {
   Serial.println("\n>>> Mando PS4 Conectado Exitosamente! <<<");
-  PS4.setLed(0, 0, 255); // Azul fijo
-  PS4.sendToController();
 }
 
 // Callback al perder enlace Bluetooth
@@ -17,6 +34,7 @@ void initGamepad() {
   PS4.attachOnConnect(onConnectCallback);
   PS4.attachOnDisconnect(onDisconnectCallback);
   PS4.begin((char*)PS4_MAC_ADDRESS);
+  removePairedDevices();
   Serial.println("Esperando enlace. Enciende el control con el boton PS...");
 }
 

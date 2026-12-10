@@ -5,7 +5,7 @@
 #include <PS4Controller.h>
 
 // MAC Bluetooth configurada para el enlace del mando
-const char PS4_MAC_ADDRESS[] = "EC:C9:FF:FD:F8:FA";
+const char PS4_MAC_ADDRESS[] = "ec:c9:ff:fd:f8:f8";
 
 // Umbral de zona muerta para evitar oscilaciones por holgura mecánica del stick
 const int STICK_DEADZONE = 12;
